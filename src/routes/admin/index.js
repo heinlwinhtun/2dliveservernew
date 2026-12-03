@@ -18,5 +18,6 @@ router.use("/card-sets", require("./card_route"));
 router.use("/banners", require("./slider_route"));
 router.use("/app-messages", require("../app_message_route"));
 router.use("/marquees", require("./marquee_route"));
+router.use("/thai-lotto", require("./thai_lotto_admin_route"));
 
 module.exports = router;
