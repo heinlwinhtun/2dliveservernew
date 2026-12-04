@@ -108,7 +108,21 @@ class LiveJob {
   }
 
 
-  syncCurrentSessionState() {
+  // syncCurrentSessionState() {
+  //   const sec = secondsOfDay();
+  //   const inRound1 = sec >= (9 * 3600 + 29 * 60 + 58) && sec <= (12 * 3600 + 58);
+  //   const inRound2 = sec >= (13 * 3600 + 59 * 60 + 58) && sec <= (16 * 3600 + 30 * 60 + 5);
+  //   if (inRound1 || inRound2) {
+  //     this.confirmed = false;
+  //     this.poll.start();
+  //     console.log(`Worker ${this.workerId}: resumed active live polling`);
+  //   }
+  // }
+
+    async syncCurrentSessionState() {
+    const weekday = new Date().toLocaleDateString("en-US", { timeZone: TZ_MM, weekday: "short" });
+    if (weekday === "Sat" || weekday === "Sun") return;
+    if (await this.isHoliday()) return;
     const sec = secondsOfDay();
     const inRound1 = sec >= (9 * 3600 + 29 * 60 + 58) && sec <= (12 * 3600 + 58);
     const inRound2 = sec >= (13 * 3600 + 59 * 60 + 58) && sec <= (16 * 3600 + 30 * 60 + 5);
@@ -174,7 +188,8 @@ class LiveJob {
     // this.schedule("round2End", CRON.ROUND_2_END, this.sessionEnd("Round 2", "04:30:13 PM"));
     this.schedule("round2End", CRON.ROUND_2_END, this.sessionEnd("Round 2", "04:30:13 PM", true));
     this.jobs.forEach(([, job]) => job.start());
-    this.syncCurrentSessionState();
+    // this.syncCurrentSessionState();
+        this.syncCurrentSessionState().catch((e) => console.error("resume check failed -", e.message));
     console.log(`Worker ${this.workerId}: live jobs started`);
   }
 
