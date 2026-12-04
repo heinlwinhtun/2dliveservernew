@@ -134,14 +134,29 @@ class LiveJob {
   //   };
   // }
 
-  sessionEnd(label, timeText) {
+  // sessionEnd(label, timeText) {
+  //   return async () => {
+  //     try {
+  //       if (await this.isHoliday()) return console.log(`Holiday: skipping ${label} end`);
+  //       console.log(`${label} ended`);
+  //       this.poll.stop();
+  //       this.confirmed = true;
+  //       const data = await this.saveSnapshot(false, timeText);
+  //       if (SOCKET.isReady()) SOCKET.emitLive(data);
+  //     } catch (err) {
+  //       console.error(`${label} end error -`, err.message);
+  //     }
+  //   };
+  // }
+
+  sessionEnd(label, timeText, autoStop) {
     return async () => {
       try {
         if (await this.isHoliday()) return console.log(`Holiday: skipping ${label} end`);
         console.log(`${label} ended`);
         this.poll.stop();
         this.confirmed = true;
-        const data = await this.saveSnapshot(false, timeText);
+        const data = await this.saveSnapshot(!autoStop, timeText);
         if (SOCKET.isReady()) SOCKET.emitLive(data);
       } catch (err) {
         console.error(`${label} end error -`, err.message);
@@ -153,9 +168,11 @@ class LiveJob {
     if (!this.isMainWorker) return;
     this.poll = new CronJob(CRON.POLL, () => this.tick(), null, false, TZ_MM);
     this.schedule("round1Start", CRON.ROUND_1_START, this.sessionStart("Round 1"));
-    this.schedule("round1End", CRON.ROUND_1_END, this.sessionEnd("Round 1", "12:01:00 PM"));
+    // this.schedule("round1End", CRON.ROUND_1_END, this.sessionEnd("Round 1", "12:01:00 PM"));
+    this.schedule("round1End", CRON.ROUND_1_END, this.sessionEnd("Round 1", "12:01:00 PM", false));
     this.schedule("round2Start", CRON.ROUND_2_START, this.sessionStart("Round 2"));
-    this.schedule("round2End", CRON.ROUND_2_END, this.sessionEnd("Round 2", "04:30:13 PM"));
+    // this.schedule("round2End", CRON.ROUND_2_END, this.sessionEnd("Round 2", "04:30:13 PM"));
+    this.schedule("round2End", CRON.ROUND_2_END, this.sessionEnd("Round 2", "04:30:13 PM", true));
     this.jobs.forEach(([, job]) => job.start());
     this.syncCurrentSessionState();
     console.log(`Worker ${this.workerId}: live jobs started`);
